@@ -1,0 +1,3 @@
+cn.qianye.basic.framework.security.config.QianyeSecurityAutoConfiguration
+cn.qianye.basic.framework.security.config.QianyeWebSecurityConfigurerAdapter
+cn.qianye.basic.framework.operatelog.config.QianyeOperateLogConfiguration

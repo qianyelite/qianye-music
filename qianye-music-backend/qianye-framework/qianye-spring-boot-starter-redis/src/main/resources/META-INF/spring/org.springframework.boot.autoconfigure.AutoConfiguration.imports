@@ -1,0 +1,2 @@
+cn.qianye.basic.framework.redis.config.QianyeRedisAutoConfiguration
+cn.qianye.basic.framework.redis.config.QianyeCacheAutoConfiguration

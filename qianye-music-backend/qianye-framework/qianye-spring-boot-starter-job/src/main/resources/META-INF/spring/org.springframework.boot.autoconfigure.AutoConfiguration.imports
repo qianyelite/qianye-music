@@ -1,0 +1,2 @@
+cn.qianye.basic.framework.quartz.config.QianyeQuartzAutoConfiguration
+cn.qianye.basic.framework.quartz.config.QianyeAsyncAutoConfiguration

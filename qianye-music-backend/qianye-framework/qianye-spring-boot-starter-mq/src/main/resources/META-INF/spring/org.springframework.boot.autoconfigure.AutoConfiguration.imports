@@ -1,0 +1,3 @@
+cn.qianye.basic.framework.mq.redis.config.QianyeRedisMQProducerAutoConfiguration
+cn.qianye.basic.framework.mq.redis.config.QianyeRedisMQConsumerAutoConfiguration
+cn.qianye.basic.framework.mq.rabbitmq.config.QianyeRabbitMQAutoConfiguration

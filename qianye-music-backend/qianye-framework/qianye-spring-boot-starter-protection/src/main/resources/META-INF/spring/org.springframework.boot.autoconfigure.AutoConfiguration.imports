@@ -1,0 +1,4 @@
+cn.qianye.basic.framework.idempotent.config.QianyeIdempotentConfiguration
+cn.qianye.basic.framework.lock4j.config.QianyeLock4jConfiguration
+cn.qianye.basic.framework.ratelimiter.config.QianyeRateLimiterConfiguration
+cn.qianye.basic.framework.signature.config.QianyeApiSignatureAutoConfiguration

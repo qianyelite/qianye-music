@@ -1,0 +1,2 @@
+cn.qianye.basic.framework.tracer.config.QianyeTracerAutoConfiguration
+cn.qianye.basic.framework.tracer.config.QianyeMetricsAutoConfiguration

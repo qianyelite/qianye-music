@@ -1,0 +1,3 @@
+cn.qianye.basic.framework.datasource.config.QianyeDataSourceAutoConfiguration
+cn.qianye.basic.framework.mybatis.config.QianyeMybatisAutoConfiguration
+cn.qianye.basic.framework.translate.config.QianyeTranslateAutoConfiguration

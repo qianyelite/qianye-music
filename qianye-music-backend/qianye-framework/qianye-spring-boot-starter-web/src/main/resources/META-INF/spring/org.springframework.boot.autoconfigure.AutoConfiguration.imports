@@ -1,0 +1,7 @@
+cn.qianye.basic.framework.apilog.config.QianyeApiLogAutoConfiguration
+cn.qianye.basic.framework.jackson.config.QianyeJacksonAutoConfiguration
+cn.qianye.basic.framework.swagger.config.QianyeSwaggerAutoConfiguration
+cn.qianye.basic.framework.web.config.QianyeWebAutoConfiguration
+cn.qianye.basic.framework.xss.config.QianyeXssAutoConfiguration
+cn.qianye.basic.framework.banner.config.QianyeBannerAutoConfiguration
+cn.qianye.basic.framework.encrypt.config.QianyeApiEncryptAutoConfiguration
