@@ -15,6 +15,7 @@
         <!-- 各种 module 拓展 -->
         <module>qianye-module-system</module>
         <module>qianye-module-infra</module>
+        <module>qianye-module-search</module>
     </modules>
 
     <name>${project.artifactId}</name>

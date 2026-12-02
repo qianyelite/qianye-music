@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.qianye.basic.module.search.dal.mysql.hotsong.HotSongMapper">
+
+    <select id="selectSearchPage" resultType="cn.qianye.basic.module.search.dal.dataobject.hotsong.HotSongDO">
+        SELECT s.id, s.org_id, s.name, s.singer_name, s.album_name, s.hot, s.release_date
+        FROM index_hot_song s
+        WHERE s.deleted = 0
+          AND s.is_enabled = 1
+          AND s.first_start_state = 1
+          AND s.is_copyright = 1
+          AND (s.invalidate IS NULL OR s.invalidate &gt;= #{businessDate})
+          AND (
+              s.name LIKE #{pattern} ESCAPE '!'
+              OR s.singer_name LIKE #{pattern} ESCAPE '!'
+              OR s.album_name LIKE #{pattern} ESCAPE '!'
+          )
+        ORDER BY CASE WHEN s.name LIKE #{pattern} ESCAPE '!' THEN 0 ELSE 1 END,
+                 s.hot DESC,
+                 s.id DESC
+    </select>
+
+</mapper>
