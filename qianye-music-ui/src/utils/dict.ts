@@ -148,6 +148,10 @@ export enum DICT_TYPE {
   TERMINAL = 'terminal', // 终端
   DATE_INTERVAL = 'date_interval', // 数据间隔
 
+  SEARCH_SONG_COPYRIGHT = 'search_song_copyright',
+  SEARCH_SONG_ENABLED = 'search_song_enabled',
+  SEARCH_SONG_PUBLISH_STATE = 'search_song_publish_state',
+
   // ========== SYSTEM 模块 ==========
   SYSTEM_USER_SEX = 'system_user_sex',
   SYSTEM_MENU_TYPE = 'system_menu_type',
