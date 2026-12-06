@@ -12,9 +12,9 @@ import { createSvgIconsPlugin } from 'vite-plugin-svg-icons-ng'
 import UnoCSS from 'unocss/vite'
 import { visualizer } from 'rollup-plugin-visualizer'
 import type { PluginOption } from 'vite'
-import { createOfflineIconsPlugin } from './offlineIcons'
-import { createElementPlusStylePlugin, isAllElementPlusStyle } from './elementPlusStyle'
-import { createUrlCopyPlugin } from './urlCopy'
+import { createOfflineIconsPlugin } from './offlineIcons.ts'
+import { createElementPlusStylePlugin, isAllElementPlusStyle } from './elementPlusStyle.ts'
+import { createUrlCopyPlugin } from './urlCopy.ts'
 
 export function createVitePlugins(isBuild = false, env: Record<string, string> = {}) {
   const root = process.cwd()
