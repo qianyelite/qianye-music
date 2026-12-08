@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.qianye.basic.module.sync.dal.mysql.song.SongIndexSyncMapper">
+
+    <select id="countForIndexSync" resultType="long">
+        SELECT COUNT(*) FROM index_hot_song WHERE deleted = 0
+    </select>
+
+    <select id="selectIndexSyncBatch" resultType="cn.qianye.basic.module.sync.dal.mysql.song.SongIndexSyncRow">
+        SELECT id, org_id, name, singer_name, album_name, hot, is_copyright,
+               is_enabled, first_start_state, invalidate, release_date
+        FROM index_hot_song
+        WHERE deleted = 0 AND id &gt; #{lastId}
+        ORDER BY id ASC
+        LIMIT #{batchSize}
+    </select>
+
+</mapper>

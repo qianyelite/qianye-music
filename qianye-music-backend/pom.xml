@@ -16,6 +16,7 @@
         <module>qianye-module-system</module>
         <module>qianye-module-infra</module>
         <module>qianye-module-search</module>
+        <module>qianye-module-sync</module>
     </modules>
 
     <name>${project.artifactId}</name>

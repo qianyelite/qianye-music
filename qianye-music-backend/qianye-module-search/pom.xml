@@ -35,8 +35,8 @@
         </dependency>
 
         <dependency>
-            <groupId>cn.qianye.boot</groupId>
-            <artifactId>qianye-spring-boot-starter-redis</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-elasticsearch</artifactId>
         </dependency>
 
 

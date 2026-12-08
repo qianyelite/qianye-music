@@ -1,0 +1,24 @@
+{
+  "settings": {
+    "index.max_result_window": 10000
+  },
+  "mappings": {
+    "dynamic": "strict",
+    "_meta": {
+      "owner": "qianye-song-search"
+    },
+    "properties": {
+      "id": { "type": "long" },
+      "orgId": { "type": "keyword" },
+      "name": { "type": "text", "analyzer": "cjk" },
+      "singerName": { "type": "text", "analyzer": "cjk" },
+      "albumName": { "type": "text", "analyzer": "cjk" },
+      "hot": { "type": "long" },
+      "isCopyright": { "type": "byte" },
+      "isEnabled": { "type": "byte" },
+      "firstStartState": { "type": "byte" },
+      "invalidate": { "type": "date", "format": "strict_date" },
+      "releaseDate": { "type": "date", "format": "strict_date" }
+    }
+  }
+}

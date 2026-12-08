@@ -6,11 +6,7 @@ import cn.qianye.basic.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.qianye.basic.module.search.controller.admin.hotsong.vo.HotSongPageReqVO;
 import cn.qianye.basic.module.search.dal.dataobject.hotsong.HotSongDO;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
-
-import java.time.LocalDate;
 
 @Mapper
 public interface HotSongMapper extends BaseMapperX<HotSongDO> {
@@ -38,9 +34,5 @@ public interface HotSongMapper extends BaseMapperX<HotSongDO> {
                 .set(HotSongDO::getInvalidate, song.getInvalidate())
                 .set(HotSongDO::getReleaseDate, song.getReleaseDate()));
     }
-
-    Page<HotSongDO> selectSearchPage(@Param("page") Page<HotSongDO> page,
-                                    @Param("pattern") String pattern,
-                                    @Param("businessDate") LocalDate businessDate);
 
 }
