@@ -93,6 +93,9 @@ public class SongSearchServiceImpl implements SongSearchService {
         item.setName(song.name());
         item.setSingerName(song.singerName());
         item.setAlbumName(song.albumName());
+        item.setAudioKey(song.audioKey());
+        item.setCoverKey(song.coverKey());
+        item.setLyricsKey(song.lyricsKey());
         item.setHot(song.hot());
         if (song.releaseDate() != null) {
             item.setReleaseDate(LocalDate.parse(song.releaseDate()));

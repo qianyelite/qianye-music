@@ -23,6 +23,13 @@ public class SongIndexSyncController {
 
     private final SongIndexSyncService syncService;
 
+    @PostMapping("/init-resource")
+    @Operation(summary = "批量补齐歌曲资源路径，返回更新的歌曲数")
+    @PreAuthorize("@ss.hasPermission('search:hot-song:create')")
+    public CommonResult<Integer> initResource() {
+        return success(syncService.fillMissingResourceKeys());
+    }
+
     @PostMapping("/sync")
     @Operation(summary = "手动全量同步歌曲索引")
     @PreAuthorize("@ss.hasPermission('search:hot-song:create')")

@@ -49,6 +49,10 @@ public class SongIndexSyncService {
         snapshotTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
+    public int fillMissingResourceKeys() {
+        return syncMapper.fillMissingResourceKeys();
+    }
+
     /**
      * 串行重建同一个正式索引。临时索引完整后才开始覆盖。
      */

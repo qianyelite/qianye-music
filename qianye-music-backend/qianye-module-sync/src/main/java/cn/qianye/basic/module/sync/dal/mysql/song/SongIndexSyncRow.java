@@ -15,6 +15,9 @@ public class SongIndexSyncRow {
     private String name;
     private String singerName;
     private String albumName;
+    private String audioKey;
+    private String coverKey;
+    private String lyricsKey;
     private Long hot;
     private Integer isCopyright;
     private Integer isEnabled;

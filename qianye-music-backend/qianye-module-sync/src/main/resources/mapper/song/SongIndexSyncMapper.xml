@@ -2,13 +2,29 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.qianye.basic.module.sync.dal.mysql.song.SongIndexSyncMapper">
 
+    <update id="fillMissingResourceKeys">
+        UPDATE index_hot_song
+        SET audio_key = CASE WHEN NULLIF(TRIM(audio_key), '') IS NULL
+                             THEN CONCAT('audio/', name, ' - ', singer_name, '.mp3') ELSE audio_key END,
+            cover_key = CASE WHEN NULLIF(TRIM(cover_key), '') IS NULL
+                             THEN CONCAT('cover/', name, ' - ', singer_name, '.jpg') ELSE cover_key END,
+            lyrics_key = CASE WHEN NULLIF(TRIM(lyrics_key), '') IS NULL
+                              THEN CONCAT('lyrics/', name, ' - ', singer_name, '.lrc') ELSE lyrics_key END
+        WHERE deleted = 0
+          AND TRIM(name) != '' AND TRIM(singer_name) != ''
+          AND (NULLIF(TRIM(audio_key), '') IS NULL
+            OR NULLIF(TRIM(cover_key), '') IS NULL
+            OR NULLIF(TRIM(lyrics_key), '') IS NULL)
+    </update>
+
     <select id="countForIndexSync" resultType="long">
         SELECT COUNT(*) FROM index_hot_song WHERE deleted = 0
     </select>
 
     <select id="selectIndexSyncBatch" resultType="cn.qianye.basic.module.sync.dal.mysql.song.SongIndexSyncRow">
         SELECT id, org_id, name, singer_name, album_name, hot, is_copyright,
-               is_enabled, first_start_state, invalidate, release_date
+               is_enabled, first_start_state, invalidate, release_date,
+               audio_key, cover_key, lyrics_key
         FROM index_hot_song
         WHERE deleted = 0 AND id &gt; #{lastId}
         ORDER BY id ASC
