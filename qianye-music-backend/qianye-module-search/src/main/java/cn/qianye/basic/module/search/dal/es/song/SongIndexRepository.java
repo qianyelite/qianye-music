@@ -22,15 +22,16 @@ public class SongIndexRepository {
     private final ElasticsearchClient client;
     private final SongSearchProperties properties;
 
+    /**
+     * 按内部歌曲 ID 查询，未命中或不符合搜索条件时返回 null。
+     */
     public SongIndexDocument findAvailableById(Long id, LocalDate businessDate) throws IOException {
         var result = client.search(request -> request.index(properties.getIndexName()).size(1)
                         .allowPartialSearchResults(false)
                         .query(q -> q.bool(bool -> available(bool, businessDate)
                                 .filter(t -> t.term(term -> term.field("id").value(id.longValue()))))),
                 SongIndexDocument.class);
-        if (result.timedOut() || result.shards().failed().longValue() != 0) {
-            throw new IOException("ES 查询未取得完整结果");
-        }
+        checkComplete(result, false);
         var hits = result.hits().hits();
         return hits.isEmpty() ? null : hits.get(0).source();
     }
@@ -40,7 +41,7 @@ public class SongIndexRepository {
      */
     public SearchResponse<SongIndexDocument> search(String keyword, LocalDate businessDate, int from, int size)
             throws IOException {
-        return client.search(request -> request.index(properties.getIndexName()).from(from).size(size)
+        var result = client.search(request -> request.index(properties.getIndexName()).from(from).size(size)
                         .allowPartialSearchResults(false)
                         .trackTotalHits(total -> total.enabled(true))
                         .query(q -> q.bool(bool -> available(bool, businessDate)
@@ -51,9 +52,25 @@ public class SongIndexRepository {
                         .sort(sort -> sort.field(field -> field.field("hot").order(SortOrder.Desc)))
                         .sort(sort -> sort.field(field -> field.field("id").order(SortOrder.Desc))),
                 SongIndexDocument.class);
+        if (result != null) {
+            checkComplete(result, true);
+        }
+        return result;
     }
 
+    private static void checkComplete(SearchResponse<SongIndexDocument> result, boolean requireTotal) throws IOException {
+        // 分页依赖准确的命中总数，按 ID 获取资源只需要确认查询完整。
+        if (result.timedOut() || result.shards().failed().longValue() != 0
+                || (requireTotal && result.hits().total() == null)) {
+            throw new IOException("ES 查询未取得完整结果");
+        }
+    }
+
+    /**
+     * 搜索和资源签名共用上架、首发、版权及有效期限制，避免通过 ID 访问已下架歌曲。
+     */
     private static BoolQuery.Builder available(BoolQuery.Builder bool, LocalDate businessDate) {
+        // 失效日当天仍可用，未设置失效日的歌曲长期有效。
         String inclusiveDate = businessDate + "T00:00:00Z";
         Query expiration = Query.of(query -> query.bool(b -> b
                 .should(missing -> missing.bool(m -> m.mustNot(q -> q.exists(e -> e.field("invalidate")))))

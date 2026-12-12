@@ -1,16 +1,19 @@
-.song-search {
+.song-page {
   --song-accent: #74517f;
   --song-active: rgb(149 103 179 / 14%);
   --song-surface: rgb(255 255 255 / 65%);
   --song-edge: rgb(255 255 255 / 74%);
   --song-sheen: rgb(255 255 255 / 42%);
 
+  max-width: 800px;
+  margin: clamp(12px, 4vw, 36px) auto 0;
+}
+
+.song-search {
   position: relative;
   display: flex;
   height: 620px;
-  max-width: 800px;
   padding: clamp(14px, 4vw, 24px);
-  margin: clamp(12px, 4vw, 36px) auto 0;
   overflow: hidden;
   background:
     radial-gradient(ellipse at 5% 22%, #ecdcf6, transparent 55%),
@@ -26,13 +29,15 @@
   isolation: isolate;
 }
 
-html.dark .song-search {
+html.dark .song-page {
   --song-accent: #e2c2f3;
   --song-active: rgb(178 124 219 / 22%);
   --song-surface: rgb(36 34 52 / 62%);
   --song-edge: rgb(226 210 248 / 13%);
   --song-sheen: rgb(221 198 246 / 14%);
+}
 
+html.dark .song-search {
   background:
     radial-gradient(ellipse at 12% 14%, #463652, transparent 56%),
     radial-gradient(ellipse at 18% 81%, #283e55, transparent 58%),
@@ -152,10 +157,18 @@ html.dark .song-search {
   list-style: none;
   background: var(--song-surface);
   border-radius: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-y: auto;
   row-gap: 4px;
 }
 
-.song-list li {
+.song-row {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
   display: flex;
   height: 48px;
   padding: 4px 10px;
@@ -166,13 +179,13 @@ html.dark .song-search {
 }
 
 @media (hover: hover) {
-  .song-list li:hover {
+  .song-row:hover {
     background: color-mix(in srgb, var(--song-accent) 6%, transparent);
   }
 }
 
 .song-number,
-.song-info div,
+.song-info span,
 .empty-state,
 .search-status {
   font-size: 12px;
@@ -188,6 +201,7 @@ html.dark .song-search {
 .song-cover,
 .empty-icon {
   display: grid;
+  overflow: hidden;
   width: 32px;
   height: 32px;
   flex: 0 0 auto;
@@ -197,12 +211,40 @@ html.dark .song-search {
   place-items: center;
 }
 
+.song-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.song-row.active {
+  background: var(--song-active);
+}
+
+.song-row:focus-visible {
+  outline: 2px solid var(--song-accent);
+}
+
+.row-action {
+  width: 17px;
+  height: 17px;
+  margin-left: auto;
+  flex: none;
+  fill: var(--song-accent);
+  opacity: 0.56;
+}
+
+.song-row:is(:hover, .active) .row-action {
+  opacity: 1;
+}
+
 .song-info {
   min-width: 0;
 }
 
 .song-info strong,
-.song-info div {
+.song-info span {
   display: block;
   overflow: hidden;
   line-height: 1.25;
@@ -247,7 +289,7 @@ html.dark .song-search {
 }
 
 @media (width <= 420px) {
-  .song-list li {
+  .song-row {
     height: 44px;
     gap: 7px;
     padding-inline: 5px;

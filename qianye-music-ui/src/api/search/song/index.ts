@@ -24,3 +24,12 @@ export interface SongSearchResult {
 
 export const searchSongs = (data: SongSearchParams) =>
   request.post<SongSearchResult>({ url: '/search/song', data })
+
+export interface SongResources {
+  audioUrl?: string | null
+  coverUrl?: string | null
+  lyricsUrl?: string | null
+}
+
+export const getSongResources = (id: number) =>
+  request.get<SongResources>({ url: `/search/song/${id}/resources` })

@@ -2,19 +2,35 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.qianye.basic.module.sync.dal.mysql.song.SongIndexSyncMapper">
 
+    <sql id="resourceFileName">
+        CONCAT(REPLACE(singer_name, '/', '_'), ' - ', TRIM(TRAILING '.' FROM name))
+    </sql>
+
+    <!-- MinIO 对象名区分大小写。仅纠正与旧规则逐字节一致的路径，保留人工指定的路径。 -->
+    <sql id="repairAudio">
+        (NULLIF(TRIM(audio_key), '') IS NULL
+         OR CAST(audio_key AS BINARY) = CAST(CONCAT('audio/', name, ' - ', singer_name, '.mp3') AS BINARY))
+    </sql>
+    <sql id="repairCover">
+        (NULLIF(TRIM(cover_key), '') IS NULL
+         OR CAST(cover_key AS BINARY) = CAST(CONCAT('cover/', name, ' - ', singer_name, '.jpg') AS BINARY))
+    </sql>
+    <sql id="repairLyrics">
+        (NULLIF(TRIM(lyrics_key), '') IS NULL
+         OR CAST(lyrics_key AS BINARY) = CAST(CONCAT('lyrics/', name, ' - ', singer_name, '.lrc') AS BINARY))
+    </sql>
+
     <update id="fillMissingResourceKeys">
         UPDATE index_hot_song
-        SET audio_key = CASE WHEN NULLIF(TRIM(audio_key), '') IS NULL
-                             THEN CONCAT('audio/', name, ' - ', singer_name, '.mp3') ELSE audio_key END,
-            cover_key = CASE WHEN NULLIF(TRIM(cover_key), '') IS NULL
-                             THEN CONCAT('cover/', name, ' - ', singer_name, '.jpg') ELSE cover_key END,
-            lyrics_key = CASE WHEN NULLIF(TRIM(lyrics_key), '') IS NULL
-                              THEN CONCAT('lyrics/', name, ' - ', singer_name, '.lrc') ELSE lyrics_key END
+        SET audio_key = CASE WHEN <include refid="repairAudio"/>
+                             THEN CONCAT('audio/', <include refid="resourceFileName"/>, '.mp3') ELSE audio_key END,
+            cover_key = CASE WHEN <include refid="repairCover"/>
+                             THEN CONCAT('cover/', <include refid="resourceFileName"/>, '.jpg') ELSE cover_key END,
+            lyrics_key = CASE WHEN <include refid="repairLyrics"/>
+                              THEN CONCAT('lyrics/', <include refid="resourceFileName"/>, '.lrc') ELSE lyrics_key END
         WHERE deleted = 0
-          AND TRIM(name) != '' AND TRIM(singer_name) != ''
-          AND (NULLIF(TRIM(audio_key), '') IS NULL
-            OR NULLIF(TRIM(cover_key), '') IS NULL
-            OR NULLIF(TRIM(lyrics_key), '') IS NULL)
+          AND TRIM(TRIM(TRAILING '.' FROM name)) != '' AND TRIM(singer_name) != ''
+          AND (<include refid="repairAudio"/> OR <include refid="repairCover"/> OR <include refid="repairLyrics"/>)
     </update>
 
     <select id="countForIndexSync" resultType="long">

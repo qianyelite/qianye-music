@@ -1,5 +1,6 @@
 package cn.qianye.basic.module.search.service.song;
 
+import cn.qianye.basic.framework.common.exception.ServiceException;
 import cn.qianye.basic.module.infra.api.file.FileApi;
 import cn.qianye.basic.module.search.controller.admin.song.vo.SongResourceRespVO;
 import cn.qianye.basic.module.search.controller.admin.song.vo.SongSearchItemVO;
@@ -37,20 +38,17 @@ public class SongSearchServiceImpl implements SongSearchService {
     private final SongIndexRepository repository;
     private final FileApi fileApi;
 
+    /**
+     * 仅为当前可搜索的歌曲生成临时访问地址。缺少路径的资源返回空值，不影响其他资源签名。
+     */
     @Override
     public SongResourceRespVO getResources(Long id) {
         SongIndexDocument song;
         try {
             song = repository.findAvailableById(id, LocalDate.now(BUSINESS_ZONE));
-        } catch (ElasticsearchException e) {
-            log.error("单曲资源查询失败 id={}", id, e);
-            if (e.status() == 404 && "index_not_found_exception".equals(e.error().type())) {
-                throw exception(SONG_INDEX_NOT_READY);
-            }
-            throw exception(SONG_SEARCH_UNAVAILABLE);
         } catch (IOException | RuntimeException e) {
             log.error("单曲资源查询失败 id={}", id, e);
-            throw exception(SONG_SEARCH_UNAVAILABLE);
+            throw searchException(e);
         }
         if (song == null) {
             throw exception(HOT_SONG_NOT_EXISTS);
@@ -78,16 +76,9 @@ public class SongSearchServiceImpl implements SongSearchService {
         String logKeyword = keyword.substring(0, Math.min(keyword.length(), LOG_KEYWORD_MAX_LENGTH))
                 .replace('\r', ' ').replace('\n', ' ');
 
-        SongSearchRespVO response;
         try {
             var result = repository.search(keyword, LocalDate.now(BUSINESS_ZONE), (int) from, size);
-            if (result == null) {
-                response = null;
-            } else {
-                Number failedShards = result.shards().failed();
-                if (result.timedOut() || failedShards.longValue() != 0 || result.hits().total() == null) {
-                    throw new IOException("ES 查询未取得完整结果");
-                }
+            if (result != null) {
                 List<SongSearchItemVO> items = result.hits().hits().stream()
                         .map(Hit::source)
                         .map(Objects::requireNonNull)
@@ -96,23 +87,15 @@ public class SongSearchServiceImpl implements SongSearchService {
                 long total = result.hits().total().value();
                 log.info("单曲搜索成功 traceId={} engine=es keyword={} pageNo={} pageSize={} total={} returned={} esMs={} elapsedMs={}",
                         traceId, logKeyword, reqVO.getPageNo(), size, total, items.size(), result.took(), elapsed(startNanos));
-                response = new SongSearchRespVO(traceId, total, items);
+                return new SongSearchRespVO(traceId, total, items);
             }
-        } catch (ElasticsearchException e) {
-            logSearchFailure(traceId, reqVO, startNanos, e);
-            if (e.status() == 404 && "index_not_found_exception".equals(e.error().type())) {
-                throw exception(SONG_INDEX_NOT_READY);
-            }
-            throw exception(SONG_SEARCH_UNAVAILABLE);
         } catch (IOException | RuntimeException e) {
-            logSearchFailure(traceId, reqVO, startNanos, e);
-            throw exception(SONG_SEARCH_UNAVAILABLE);
+            log.error("单曲搜索失败 traceId={} engine=es pageNo={} pageSize={} elapsedMs={}",
+                    traceId, reqVO.getPageNo(), size, elapsed(startNanos), e);
+            throw searchException(e);
         }
-        if (response == null) {
-            log.warn("单曲搜索索引未就绪 traceId={} engine=es elapsedMs={}", traceId, elapsed(startNanos));
-            throw exception(SONG_INDEX_NOT_READY);
-        }
-        return response;
+        log.warn("单曲搜索索引未就绪 traceId={} engine=es elapsedMs={}", traceId, elapsed(startNanos));
+        throw exception(SONG_INDEX_NOT_READY);
     }
 
     private static SongSearchItemVO toItem(SongIndexDocument song) {
@@ -122,9 +105,6 @@ public class SongSearchServiceImpl implements SongSearchService {
         item.setName(song.name());
         item.setSingerName(song.singerName());
         item.setAlbumName(song.albumName());
-        item.setAudioKey(song.audioKey());
-        item.setCoverKey(song.coverKey());
-        item.setLyricsKey(song.lyricsKey());
         item.setHot(song.hot());
         if (song.releaseDate() != null) {
             item.setReleaseDate(LocalDate.parse(song.releaseDate()));
@@ -132,9 +112,13 @@ public class SongSearchServiceImpl implements SongSearchService {
         return item;
     }
 
-    private void logSearchFailure(String traceId, SongSearchReqVO reqVO, long startNanos, Exception e) {
-        log.error("单曲搜索失败 traceId={} engine=es pageNo={} pageSize={} elapsedMs={}",
-                traceId, reqVO.getPageNo(), reqVO.getPageSize(), elapsed(startNanos), e);
+    private static ServiceException searchException(Exception cause) {
+        // 全量同步替换正式索引时可能短暂缺失索引，其他 404 仍按查询失败处理。
+        if (cause instanceof ElasticsearchException e && e.status() == 404
+                && "index_not_found_exception".equals(e.error().type())) {
+            return exception(SONG_INDEX_NOT_READY);
+        }
+        return exception(SONG_SEARCH_UNAVAILABLE);
     }
 
     private static long elapsed(long startNanos) {

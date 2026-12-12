@@ -17,9 +17,6 @@ public class SongSearchItemVO {
     private String name;
     private String singerName;
     private String albumName;
-    private String audioKey;
-    private String coverKey;
-    private String lyricsKey;
     private Long hot;
 
     @JsonFormat(pattern = FORMAT_YEAR_MONTH_DAY)
