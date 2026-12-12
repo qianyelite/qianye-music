@@ -17,6 +17,12 @@
     </description>
 
     <dependencies>
+        <dependency>
+            <groupId>cn.qianye.boot</groupId>
+            <artifactId>qianye-module-infra</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
         <!-- Web 相关 -->
         <dependency>
             <groupId>cn.qianye.boot</groupId>

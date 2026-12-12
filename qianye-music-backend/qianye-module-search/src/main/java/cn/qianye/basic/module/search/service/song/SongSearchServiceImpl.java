@@ -1,5 +1,7 @@
 package cn.qianye.basic.module.search.service.song;
 
+import cn.qianye.basic.module.infra.api.file.FileApi;
+import cn.qianye.basic.module.search.controller.admin.song.vo.SongResourceRespVO;
 import cn.qianye.basic.module.search.controller.admin.song.vo.SongSearchItemVO;
 import cn.qianye.basic.module.search.controller.admin.song.vo.SongSearchReqVO;
 import cn.qianye.basic.module.search.controller.admin.song.vo.SongSearchRespVO;
@@ -20,6 +22,7 @@ import java.util.concurrent.TimeUnit;
 
 import static cn.qianye.basic.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.qianye.basic.framework.common.exception.util.ServiceExceptionUtil.invalidParamException;
+import static cn.qianye.basic.module.search.enums.ErrorCodeConstants.HOT_SONG_NOT_EXISTS;
 import static cn.qianye.basic.module.search.enums.ErrorCodeConstants.SONG_INDEX_NOT_READY;
 import static cn.qianye.basic.module.search.enums.ErrorCodeConstants.SONG_SEARCH_UNAVAILABLE;
 
@@ -32,6 +35,32 @@ public class SongSearchServiceImpl implements SongSearchService {
     private static final int LOG_KEYWORD_MAX_LENGTH = 50;
 
     private final SongIndexRepository repository;
+    private final FileApi fileApi;
+
+    @Override
+    public SongResourceRespVO getResources(Long id) {
+        SongIndexDocument song;
+        try {
+            song = repository.findAvailableById(id, LocalDate.now(BUSINESS_ZONE));
+        } catch (ElasticsearchException e) {
+            log.error("单曲资源查询失败 id={}", id, e);
+            if (e.status() == 404 && "index_not_found_exception".equals(e.error().type())) {
+                throw exception(SONG_INDEX_NOT_READY);
+            }
+            throw exception(SONG_SEARCH_UNAVAILABLE);
+        } catch (IOException | RuntimeException e) {
+            log.error("单曲资源查询失败 id={}", id, e);
+            throw exception(SONG_SEARCH_UNAVAILABLE);
+        }
+        if (song == null) {
+            throw exception(HOT_SONG_NOT_EXISTS);
+        }
+        return new SongResourceRespVO(sign(song.audioKey()), sign(song.coverKey()), sign(song.lyricsKey()));
+    }
+
+    private String sign(String key) {
+        return key == null || key.isBlank() ? null : fileApi.presignGetUrl(key, null);
+    }
 
     /**
      * 按上海业务日查询可搜索歌曲，同一次查询共用一个到期判断日期和日志编号。
