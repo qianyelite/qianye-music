@@ -5,7 +5,6 @@ declare module 'aplayer' {
     url: string
     cover: string
     lyricsUrl?: string | null
-    lrc: string
   }
 
   export default class APlayer {
@@ -13,17 +12,20 @@ declare module 'aplayer' {
       container: HTMLElement
       audio: Track[]
       listFolded: boolean
-      lrcType: 1
+      lrcType: 0
       preload: 'none'
     })
     audio: HTMLAudioElement
     list: { index: number; audios: Track[]; switch(index: number): void }
-    lrc: { clear(): void; switch(index: number): void }
+    options: { order: 'list' | 'random'; loop: 'all' | 'one' | 'none' }
+    seek(time: number): void
+    volume(value: number): number
+    skipForward(): void
+    skipBack(): void
     on(event: 'listswitch', callback: (event: { index: number }) => void): void
-    on(event: 'play' | 'pause', callback: () => void): void
+    on(event: 'play' | 'pause' | 'timeupdate' | 'durationchange', callback: () => void): void
     play(): void
     toggle(): void
-    notice(message: string): void
     destroy(): void
   }
 }

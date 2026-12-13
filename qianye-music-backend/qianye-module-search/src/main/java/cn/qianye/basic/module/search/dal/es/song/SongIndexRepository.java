@@ -12,6 +12,7 @@ import org.springframework.stereotype.Repository;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.List;
 
 @Repository
 @RequiredArgsConstructor
@@ -21,6 +22,30 @@ public class SongIndexRepository {
 
     private final ElasticsearchClient client;
     private final SongSearchProperties properties;
+
+    /** 快捷标签只统计最热的 100 首可用歌曲。 */
+    public List<SongIndexDocument> findAvailableForTags(LocalDate businessDate) throws IOException {
+        var result = client.search(request -> request.index(properties.getIndexName()).size(100)
+                        .allowPartialSearchResults(false)
+                        .source(source -> source.filter(filter -> filter.includes("name", "singerName")))
+                        .query(q -> q.bool(bool -> available(bool, businessDate)))
+                        .sort(sort -> sort.field(field -> field.field("hot").order(SortOrder.Desc)))
+                        .sort(sort -> sort.field(field -> field.field("id").order(SortOrder.Desc))),
+                SongIndexDocument.class);
+        checkComplete(result, false);
+        return result.hits().hits().stream().map(hit -> hit.source()).toList();
+    }
+
+    public SongIndexDocument findFirstAvailable(LocalDate businessDate) throws IOException {
+        var result = client.search(request -> request.index(properties.getIndexName()).size(1)
+                        .allowPartialSearchResults(false)
+                        .query(q -> q.bool(bool -> available(bool, businessDate)))
+                        .sort(sort -> sort.field(field -> field.field("id").order(SortOrder.Asc))),
+                SongIndexDocument.class);
+        checkComplete(result, false);
+        var hits = result.hits().hits();
+        return hits.isEmpty() ? null : hits.get(0).source();
+    }
 
     /**
      * 按内部歌曲 ID 查询，未命中或不符合搜索条件时返回 null。

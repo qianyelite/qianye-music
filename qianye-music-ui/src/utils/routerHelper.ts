@@ -139,6 +139,10 @@ export const generateRoute = (routes: AppCustomRouteRecordRaw[]): AppRouteRecord
         route.children.length > 0 &&
         (route.alwaysShow !== undefined ? route.alwaysShow : true)
     } as any
+    // 复用菜单的新标签页入口，保留原动态路由及菜单权限。
+    if (route.component?.replace(/^\/+|\.vue$/g, '') === 'search/song/index') {
+      meta.link = `${import.meta.env.BASE_URL}music`
+    }
     // 后端 MenuDO.component 或 path 可通过 ?/# 携带菜单参数，对齐 vben 的 meta.query/hash/params 行为。
     const routeQuery = {
       ...((route.meta?.query as Record<string, any> | undefined) || {}),

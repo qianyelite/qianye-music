@@ -12,28 +12,35 @@ export const useSongSearch = () => {
   const total = ref(0)
   const loading = ref(false)
   const searched = ref(false)
-  const firstResultNumber = computed(() => (pageNo.value - 1) * PAGE_SIZE + 1)
-  const paginationTotal = computed(() => Math.min(total.value, MAX_RESULTS))
+  const moreFailed = ref(false)
+  const hasMore = computed(() => pageNo.value * PAGE_SIZE < Math.min(total.value, MAX_RESULTS))
   let requestId = 0
 
   const loadResults = async (query: string, requestedPage: number) => {
     const currentRequest = ++requestId
     loading.value = true
+    moreFailed.value = false
     try {
       const result = await searchSongs({
         keyword: query,
         pageNo: requestedPage,
         pageSize: PAGE_SIZE
       })
-      if (currentRequest === requestId) {
+      if (currentRequest !== requestId) return
+      if (requestedPage === 1) {
         resultKeyword.value = query
-        pageNo.value = requestedPage
         songs.value = result.list
-        total.value = result.total
         searched.value = true
+      } else {
+        // 追加时保留列表引用、滚动位置和已加载的资源。
+        const existing = new Set(songs.value.map((song) => song.id))
+        songs.value.push(...result.list.filter((song) => !existing.has(song.id)))
       }
+      pageNo.value = requestedPage
+      total.value = result.list.length ? result.total : songs.value.length
     } catch {
-      // 请求层统一提示错误，保留已展示的搜索结果。
+      // 请求层提示错误，追加失败时保留列表和页码，允许原地重试。
+      if (currentRequest === requestId) moreFailed.value = requestedPage > 1
     } finally {
       if (currentRequest === requestId) {
         loading.value = false
@@ -50,25 +57,21 @@ export const useSongSearch = () => {
     return loadResults(query, 1)
   }
 
-  const changePage = (nextPage: number) => {
-    if (loading.value || !searched.value || nextPage === pageNo.value) {
-      return
-    }
-    return loadResults(resultKeyword.value, nextPage)
+  const loadMore = () => {
+    if (loading.value || !hasMore.value) return
+    return loadResults(resultKeyword.value, pageNo.value + 1)
   }
 
   return {
     keyword,
     resultKeyword,
-    pageNo,
-    pageSize: PAGE_SIZE,
-    firstResultNumber,
     songs,
     total,
-    paginationTotal,
     loading,
     searched,
     submitSearch,
-    changePage
+    hasMore,
+    moreFailed,
+    loadMore
   }
 }

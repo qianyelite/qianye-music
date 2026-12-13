@@ -35,6 +35,17 @@ import { Layout } from '@/utils/routerHelper'
  **/
 const remainingRouter: AppRouteRecordRaw[] = [
   {
+    path: '/music',
+    name: 'StandaloneMusic',
+    component: () => import('@/views/search/song/index.vue'),
+    props: { standalone: true },
+    meta: {
+      title: '音乐搜索',
+      hidden: true,
+      noTagsView: true
+    }
+  },
+  {
     path: '/redirect',
     component: Layout,
     name: 'RedirectRoot',
